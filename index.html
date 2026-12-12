@@ -81,11 +81,6 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);
   </header>
 
   <section class="card">
-    <label class="field" for="customer">ឈ្មោះអ្នកបញ្ជាទិញ / ហាង (មិនចាំបាច់)</label>
-    <input id="customer" type="text" autocomplete="off">
-  </section>
-
-  <section class="card">
     <div class="toolbar">
       <input id="search" type="search" placeholder="ស្វែងរកឈ្មោះថ្នាំ..." aria-label="ស្វែងរកឈ្មោះថ្នាំ">
       <span class="count" id="count"></span>
@@ -208,7 +203,6 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);
   function buildText(){
     var L = orderLines();
     var out = [titleText()];
-    if(state.customer.trim()) out.push(state.customer.trim());
     out.push(todayStr(), "");
     if(!L.length) out.push(NONE);
     L.forEach(function(it, k){
@@ -274,9 +268,6 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);
     save(); renderList(); renderOutput();
   });
   $("search").addEventListener("input", renderList);
-  $("customer").addEventListener("input", function(e){
-    state.customer = e.target.value; save(); renderOutput();
-  });
   $("clearQty").addEventListener("click", function(){
     state.items.forEach(function(it){ it.qty = ""; });
     save(); renderList(); renderOutput();
@@ -312,7 +303,7 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);
       await document.fonts.load('700 26px Battambang');
       await document.fonts.load('17px Battambang');
     }catch(e){}
-    var W = 720, pad = 36, rowH = 36, headH = 140, footH = 56;
+    var W = 720, pad = 36, rowH = 36, headH = 120, footH = 56;
     var H = headH + Math.max(L.length, 1) * rowH + footH;
     var c = document.createElement("canvas");
     c.width = W * 2; c.height = H * 2;
@@ -323,13 +314,9 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);
     x.fillStyle = "#1c1d21";
     x.font = "700 26px " + FONT;
     x.fillText(titleText(), pad, 44);
-    if(state.customer.trim()){
-      x.font = "18px " + FONT;
-      x.fillText(state.customer.trim(), pad, 78);
-    }
     x.fillStyle = "#6b6e76"; x.font = "15px " + FONT;
-    x.fillText(todayStr(), pad, 108);
-    x.fillStyle = "#e1dfd8"; x.fillRect(pad, 128, W - pad * 2, 1);
+    x.fillText(todayStr(), pad, 82);
+    x.fillStyle = "#e1dfd8"; x.fillRect(pad, 106, W - pad * 2, 1);
 
     var maxName = W - pad * 2 - 170;
     function fit(text){
@@ -361,7 +348,6 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);
   MONTHS.forEach(function(m, i){ var o = document.createElement("option"); o.value = i; o.textContent = m; monthEl.appendChild(o); });
   monthEl.value = String(curMonth());
   monthEl.addEventListener("change", function(){ state.month = +monthEl.value; save(); renderOutput(); });
-  $("customer").value = state.customer || "";
   renderList();
   renderOutput();
 })();
