@@ -49,7 +49,8 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);
 .ref{font-size:13px;color:var(--muted)}
 .row input.qty{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent)}
 .row input.unit{padding-left:8px;padding-right:8px}
-.chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.chips{display:flex;gap:4px;flex-wrap:wrap}
 .chip{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:2px 9px;cursor:pointer}
 .chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .del{background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:16px;line-height:1}
@@ -227,7 +228,7 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);
   function rowHTML(it, i){
     var ref = it.q != null ? "ក្នុងវិក្កយបត្រ: " + it.q + " " + it.u : "ថ្នាំថ្មី";
     return '<div class="row">' +
-      '<div><div class="name">' + esc(it.n) + '</div><div class="ref">' + esc(ref) + '</div>' + chipsHTML(i, it.qty) + '</div>' +
+      '<div><div class="top"><div class="name">' + esc(it.n) + '</div>' + chipsHTML(i, it.qty) + '</div><div class="ref">' + esc(ref) + '</div></div>' +
       '<input class="qty" type="number" inputmode="numeric" min="0" step="any" placeholder="0" data-i="' + i + '" data-f="qty" value="' + esc(it.qty) + '" aria-label="ចំនួន ' + esc(it.n) + '">' +
       '<input class="unit" type="text" data-i="' + i + '" data-f="u" value="' + esc(it.u) + '" aria-label="ឯកតា ' + esc(it.n) + '">' +
       (it.q == null ? '<button class="del" type="button" data-del="' + i + '" aria-label="លុប ' + esc(it.n) + '">×</button>' : '<span></span>') +
