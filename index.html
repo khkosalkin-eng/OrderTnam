@@ -34,6 +34,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Battambang",system-ui,"S
 .wrap{max-width:760px;margin:0 auto;padding:16px}
 header h1{font-size:22px;margin:4px 0 2px;text-wrap:balance}
 header p{margin:0;color:var(--muted);font-size:14px}
+.monthsel{font:inherit;font-size:inherit;font-weight:700;color:var(--accent);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:0 6px;cursor:pointer}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:14px}
 .card h2{font-size:16px;margin:0 0 10px}
 label.field{display:block;font-size:14px;color:var(--muted);margin-bottom:4px}
@@ -75,7 +76,7 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);
 <body>
 <div class="wrap">
   <header>
-    <h1>បញ្ជាទិញថ្នាំប្រចាំខែ</h1>
+    <h1>បញ្ជាទិញថ្នាំប្រចាំខែ <select id="month" class="monthsel" aria-label="ខែដែលបញ្ជាទិញ"></select></h1>
     <p>Monthly medicine order · បញ្ចូលចំនួនដែលចង់បញ្ជាទិញ</p>
   </header>
 
@@ -126,7 +127,10 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);
 <script>
 (function(){
   var KEY = "medorder-v1";
-  var TITLE = "បញ្ជាទិញថ្នាំប្រចាំខែ";
+  var TITLE_BASE = "បញ្ជាទិញថ្នាំប្រចាំខែ";
+  var MONTHS = ["មករា","កុម្ភៈ","មីនា","មេសា","ឧសភា","មិថុនា","កក្កដា","សីហា","កញ្ញា","តុលា","វិច្ឆិកា","ធ្នូ"];
+  function curMonth(){ return state.month != null ? state.month : new Date().getMonth(); }
+  function titleText(){ return TITLE_BASE + MONTHS[curMonth()]; }
   var NONE = "(មិនទាន់មានថ្នាំត្រូវបញ្ជាទិញ)";
   // [name, quantity on invoice WH-011189, unit]
   var SEED = [
@@ -203,7 +207,7 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);
   }
   function buildText(){
     var L = orderLines();
-    var out = [TITLE];
+    var out = [titleText()];
     if(state.customer.trim()) out.push(state.customer.trim());
     out.push(todayStr(), "");
     if(!L.length) out.push(NONE);
@@ -318,7 +322,7 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);
     x.textBaseline = "middle";
     x.fillStyle = "#1c1d21";
     x.font = "700 26px " + FONT;
-    x.fillText(TITLE, pad, 44);
+    x.fillText(titleText(), pad, 44);
     if(state.customer.trim()){
       x.font = "18px " + FONT;
       x.fillText(state.customer.trim(), pad, 78);
@@ -353,6 +357,10 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);
     imgEl.hidden = false; hintEl.hidden = false;
   }
 
+  var monthEl = $("month");
+  MONTHS.forEach(function(m, i){ var o = document.createElement("option"); o.value = i; o.textContent = m; monthEl.appendChild(o); });
+  monthEl.value = String(curMonth());
+  monthEl.addEventListener("change", function(){ state.month = +monthEl.value; save(); renderOutput(); });
   $("customer").value = state.customer || "";
   renderList();
   renderOutput();
