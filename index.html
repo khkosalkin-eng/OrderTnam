@@ -288,6 +288,16 @@ input::placeholder{color:var(--muted);font-weight:400;opacity:.55}
       (it.q == null ? '<button class="del" type="button" data-del="' + i + '" aria-label="លុប ' + esc(it.n) + '">×</button>' : '') +
       '</div>';
   }
+  // Shrink the text inside a box only when it would be cut off; otherwise keep the normal size.
+  function fitText(el){
+    el.style.fontSize = "";
+    if(el.scrollWidth <= el.clientWidth) return;
+    var size = parseFloat(getComputedStyle(el).fontSize) || 16;
+    while(el.scrollWidth > el.clientWidth && size > 9){ size -= 0.5; el.style.fontSize = size + "px"; }
+  }
+  function fitAll(){
+    listEl.querySelectorAll("input.qty, input.unit").forEach(fitText);
+  }
   function renderList(){
     var q = $("search").value.trim().toLowerCase();
     var html = "";
@@ -295,6 +305,7 @@ input::placeholder{color:var(--muted);font-weight:400;opacity:.55}
       if(!q || it.n.toLowerCase().indexOf(q) !== -1) html += rowHTML(it, i);
     });
     listEl.innerHTML = html || '<p class="hint">រកមិនឃើញ</p>';
+    fitAll();
   }
   function toast(msg){
     var t = $("toast");
@@ -308,6 +319,7 @@ input::placeholder{color:var(--muted);font-weight:400;opacity:.55}
     if(!t.dataset || !t.dataset.f) return;
     var it = state.items[+t.dataset.i];
     it[t.dataset.f] = t.value;
+    fitText(t);
     if(t.dataset.f === "qty"){
       var row = t.closest(".row");
       if(row) row.classList.toggle("sel", hasQty(it));
@@ -422,6 +434,8 @@ input::placeholder{color:var(--muted);font-weight:400;opacity:.55}
   $("month").textContent = MONTHS[curMonth()];
   renderList();
   renderOutput();
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
+  window.addEventListener("resize", fitAll);
 })();
 </script>
 </body>
