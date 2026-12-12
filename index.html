@@ -4,102 +4,146 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Monthly medicine order</title>
-<meta name="claude:search" content="Monthly medicine order sheet in Khmer for a pharmacy or clinic. Enter how many of each medicine to reorder, then copy the list as text for Messenger or create it as an image. Other names: pharmacy reorder form, medicine order list, ទម្រង់បញ្ជាទិញថ្នាំ.">
+<meta name="claude:search" content="Monthly medicine order sheet in Khmer for a pharmacy or clinic. Tap quick quantities for each medicine, then copy the list as text for Messenger or create it as an image. Emerald green header with a capsule logo, one card per medicine. Other names: pharmacy reorder form, medicine order list, ទម្រង់បញ្ជាទិញថ្នាំ.">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0f766e">
+<meta name="theme-color" content="#0a4f42">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="icon-192-v2.png">
 <link rel="icon" href="icon-192-v2.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* Palette: neutral paper, one teal accent for quantities and actions.
-   Layout: single column list, one row per medicine, output below. */
+/* Palette: deep pharmacy green hero, mint surfaces, one amber highlight for the month.
+   Type: Kantumruy Pro (Khmer + Latin). Layout: hero band, one card per medicine, fixed bottom dock. */
 :root{
-  --bg:#f4f3ef; --surface:#ffffff; --ink:#1c1d21; --muted:#6b6e76;
-  --line:#e1dfd8; --accent:#0f766e; --accent-ink:#ffffff; --soft:#e5f1ef;
-  color-scheme: light;
+  --bg:#eef4f1; --surface:#ffffff; --ink:#0f2a24; --muted:#5f7a72; --line:#d9e6e0;
+  --brand:#0e7c66; --brand-ink:#ffffff; --brand-soft:#dff3ec; --amber:#f5a524;
+  --hero-a:#0a4f42; --hero-b:#0e7c66;
+  --shadow:0 1px 2px rgba(15,42,36,.05),0 8px 24px rgba(15,42,36,.07);
+  --font:"Kantumruy Pro","Noto Sans Khmer",system-ui,"Segoe UI",Arial,sans-serif;
+  color-scheme:light;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#131416; --surface:#1d1f23; --ink:#eceef1; --muted:#9a9ea8;
-    --line:#2c2f36; --accent:#4fb8ad; --accent-ink:#0b1f1d; --soft:#1b2f2d;
-    color-scheme: dark;
+    --bg:#0b1613; --surface:#12211d; --ink:#e5f2ee; --muted:#8fa9a1; --line:#21362f;
+    --brand:#3fcfb0; --brand-ink:#04211a; --brand-soft:#15362e;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+    color-scheme:dark;
   }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1613; --surface:#12211d; --ink:#e5f2ee; --muted:#8fa9a1; --line:#21362f;
+  --brand:#3fcfb0; --brand-ink:#04211a; --brand-soft:#15362e;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+  color-scheme:dark;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font-family:"Battambang",system-ui,"Segoe UI",Arial,sans-serif;font-size:16px;line-height:1.5}
-.wrap{max-width:760px;margin:0 auto;padding:16px}
-header h1{font-size:22px;margin:4px 0 2px;text-wrap:balance}
-header p{margin:0;color:var(--muted);font-size:14px}
-.monthname{color:var(--accent)}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:14px}
-.card h2{font-size:16px;margin:0 0 10px}
-label.field{display:block;font-size:14px;color:var(--muted);margin-bottom:4px}
-input,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;font-size:16px}
-input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:8px}
-.toolbar input[type=search]{flex:1 1 200px}
-.count{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
-.list{display:flex;flex-direction:column}
-.row{display:grid;grid-template-columns:1fr 76px 72px 32px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
-.row:first-child{border-top:none}
-.name{font-weight:700;font-size:15px;overflow-wrap:anywhere}
-.ref{font-size:13px;color:var(--muted)}
-.row input.qty{grid-column:2;text-align:right;font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent)}
-.row input.unit{padding-left:8px;padding-right:8px;grid-column:3}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6;padding-bottom:96px}
+
+.hero{background:linear-gradient(135deg,var(--hero-a),var(--hero-b));color:#fff;padding:22px 16px 44px;border-radius:0 0 28px 28px}
+.hero-in{max-width:760px;margin:0 auto;display:flex;gap:14px;align-items:center}
+.logo{width:56px;height:56px;flex:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,.25))}
+.hero h1{font-size:21px;line-height:1.4;margin:0;font-weight:700;text-wrap:balance}
+.monthname{color:#ffd27a}
+.hero p{margin:2px 0 0;font-size:13px;color:rgba(255,255,255,.8)}
+
+.wrap{max-width:760px;margin:-26px auto 0;padding:0 16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow);margin-bottom:14px}
+.card h2{font-size:16px;margin:0 0 10px;font-weight:600}
+
+input,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%;font-size:16px}
+input:focus,textarea:focus,button:focus-visible,summary:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+input::placeholder{color:var(--muted);font-weight:400;opacity:.55}
+.search{position:relative;display:block}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted)}
+.search input{padding-left:38px;border-radius:12px}
+
+.list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.row{display:grid;grid-template-columns:1fr 78px 74px 34px;gap:8px;align-items:center;padding:12px;border-radius:14px;background:var(--surface);border:1px solid var(--line);transition:background .15s,border-color .15s}
+.row.sel{background:var(--brand-soft);border-color:var(--brand);box-shadow:inset 4px 0 0 var(--brand)}
 .row .nm{display:contents}
 .top{grid-column:1 / -1;display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
-.top .name{flex:1 1 auto;min-width:0}
+.top .name{flex:1 1 auto;min-width:0;font-weight:600;font-size:15px;overflow-wrap:anywhere}
 .chips{display:flex;gap:3px;flex:0 0 auto}
-.chip{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;width:27px;height:28px;padding:0;text-align:center;font-variant-numeric:tabular-nums;cursor:pointer}
+.chip{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;width:27px;height:28px;padding:0;text-align:center;font-variant-numeric:tabular-nums;cursor:pointer}
 .chip:nth-child(odd){margin-top:10px}
-.chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.del{background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:16px;line-height:1}
-.addgrid{display:grid;grid-template-columns:1fr 76px 72px;gap:8px;margin-top:10px}
-.btn{font:inherit;font-size:15px;border-radius:8px;padding:9px 14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink)}
-.btn.ghost{background:transparent;color:var(--accent)}
-.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.out{font-family:inherit;min-height:200px;resize:vertical;white-space:pre-wrap;font-size:15px}
-.img{display:block;max-width:100%;border:1px solid var(--line);border-radius:8px;margin-top:10px}
+.chip.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand);font-weight:700}
+.row input.qty{grid-column:2;text-align:right;font-variant-numeric:tabular-nums;font-weight:700;color:var(--brand);background:var(--surface)}
+.row input.unit{grid-column:3;padding-left:8px;padding-right:8px;background:var(--surface)}
+.del{background:none;border:1px solid var(--line);color:var(--muted);border-radius:10px;width:34px;height:34px;cursor:pointer;font-size:16px;line-height:1}
+
+.btn{font:inherit;font-size:15px;font-weight:600;border-radius:12px;padding:10px 16px;cursor:pointer;border:1px solid var(--brand);background:var(--brand);color:var(--brand-ink)}
+.btn.ghost{background:transparent;color:var(--brand)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.add{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+.add summary{cursor:pointer;font-weight:600;color:var(--brand);list-style:none}
+.add summary::-webkit-details-marker{display:none}
+.addgrid{display:grid;grid-template-columns:1fr 78px 74px;gap:8px;margin-top:10px}
+.out{min-height:200px;resize:vertical;white-space:pre-wrap;font-size:15px}
+.img{display:block;max-width:100%;border:1px solid var(--line);border-radius:12px;margin-top:12px}
 .hint{font-size:13px;color:var(--muted);margin:8px 0 0}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+
+.dock{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(15,42,36,.1);padding:10px 16px;z-index:5}
+.dock-in{max-width:760px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.count{font-weight:600;font-variant-numeric:tabular-nums}
+.count span{display:inline-block;min-width:28px;padding:1px 8px;margin-right:6px;border-radius:999px;background:var(--amber);color:#2b1c00;text-align:center}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:6}
 .toast.on{opacity:1}
 @media (max-width:420px){
-  .row{grid-template-columns:1fr 64px 60px 28px;gap:6px}
-  .addgrid{grid-template-columns:1fr 64px 60px}
+  .row{grid-template-columns:1fr 66px 62px 32px;gap:6px}
+  .addgrid{grid-template-columns:1fr 66px 62px}
 }
-@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+@media (prefers-reduced-motion:reduce){.toast,.row{transition:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1>បញ្ជាទិញថ្នាំប្រចាំខែ <span id="month" class="monthname"></span></h1>
-    <p>Monthly medicine order · បញ្ចូលចំនួនដែលចង់បញ្ជាទិញ</p>
-  </header>
-
-  <section class="card">
-    <div class="toolbar">
-      <input id="search" type="search" placeholder="ស្វែងរកឈ្មោះថ្នាំ..." aria-label="ស្វែងរកឈ្មោះថ្នាំ">
-      <span class="count" id="count"></span>
+<header class="hero">
+  <div class="hero-in">
+    <svg class="logo" viewBox="0 0 64 64" role="img" aria-label="Logo">
+      <defs>
+        <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ffffff"/>
+          <stop offset="1" stop-color="#cdeee4"/>
+        </linearGradient>
+      </defs>
+      <rect width="64" height="64" rx="18" fill="url(#lg)"/>
+      <g transform="rotate(-40 32 32)">
+        <rect x="12" y="22" width="40" height="20" rx="10" fill="#0e7c66"/>
+        <path d="M32 22h10a10 10 0 0 1 0 20H32z" fill="#f5a524"/>
+      </g>
+      <path d="M16 11v10M11 16h10" stroke="#0e7c66" stroke-width="3.5" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <h1>បញ្ជាទិញថ្នាំប្រចាំខែ <span id="month" class="monthname"></span></h1>
+      <p>Monthly medicine order</p>
     </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card">
+    <label class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="search" type="search" placeholder="ស្វែងរកឈ្មោះថ្នាំ..." aria-label="ស្វែងរកឈ្មោះថ្នាំ">
+    </label>
     <div class="list" id="list"></div>
     <div class="btns">
       <button class="btn ghost" id="clearQty" type="button">សម្អាតចំនួនទាំងអស់</button>
     </div>
 
-    <h2 style="margin-top:16px">បន្ថែមថ្នាំថ្មី</h2>
-    <div class="addgrid">
-      <input id="newName" type="text" placeholder="ឈ្មោះថ្នាំ" aria-label="ឈ្មោះថ្នាំថ្មី">
-      <input id="newQty" type="number" inputmode="numeric" min="0" step="any" placeholder="ចំនួន" aria-label="ចំនួន">
-      <input id="newUnit" type="text" placeholder="ឯកតា" aria-label="ឯកតា">
-    </div>
-    <div class="btns">
-      <button class="btn" id="addBtn" type="button">បន្ថែម</button>
-    </div>
+    <details class="add">
+      <summary>+ បន្ថែមថ្នាំថ្មី</summary>
+      <div class="addgrid">
+        <input id="newName" type="text" placeholder="ឈ្មោះថ្នាំ" aria-label="ឈ្មោះថ្នាំថ្មី">
+        <input id="newQty" type="number" inputmode="numeric" min="0" step="any" placeholder="ចំនួន" aria-label="ចំនួន">
+        <input id="newUnit" type="text" placeholder="ឯកតា" aria-label="ឯកតា">
+      </div>
+      <div class="btns">
+        <button class="btn" id="addBtn" type="button">បន្ថែម</button>
+      </div>
+    </details>
   </section>
 
   <section class="card">
@@ -112,6 +156,13 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);
     <img id="preview" class="img" alt="រូបភាពបញ្ជាទិញ" hidden>
     <p class="hint" id="imgHint" hidden>ចុចសង្កត់លើរូបភាព ដើម្បីរក្សាទុក ឬផ្ញើទៅ Messenger</p>
   </section>
+</main>
+
+<div class="dock">
+  <div class="dock-in">
+    <div class="count" id="count"></div>
+    <button class="btn" id="dockCopy" type="button">ចម្លងបញ្ជី</button>
+  </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
@@ -179,7 +230,6 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);
       if(s && Array.isArray(s.items)) return s;
     }catch(e){}
     return {
-      customer: "",
       items: SEED.map(function(r){ return { n: r[0], q: r[1], u: r[2], qty: "" }; })
     };
   }
@@ -191,10 +241,13 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);
       return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];
     });
   }
+  function hasQty(it){
+    return String(it.qty == null ? "" : it.qty).trim() !== "";
+  }
   function orderLines(){
     var out = [];
-    state.items.forEach(function(it, i){
-      if(String(it.qty == null ? "" : it.qty).trim() !== "") out.push({ n: it.n, qty: String(it.qty).trim(), u: (it.u || "").trim() });
+    state.items.forEach(function(it){
+      if(hasQty(it)) out.push({ n: it.n, qty: String(it.qty).trim(), u: (it.u || "").trim() });
     });
     return out;
   }
@@ -213,7 +266,7 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);
     return out.join("\n");
   }
   function renderCount(){
-    $("count").textContent = "បានជ្រើស " + orderLines().length + " មុខ";
+    $("count").innerHTML = "<span>" + orderLines().length + "</span>មុខដែលបានជ្រើស";
   }
   function renderOutput(){
     outEl.value = buildText();
@@ -227,7 +280,7 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);
     }).join('') + '</div>';
   }
   function rowHTML(it, i){
-    return '<div class="row">' +
+    return '<div class="row' + (hasQty(it) ? ' sel' : '') + '">' +
       '<div class="nm"><div class="top"><div class="name">' + esc(it.n) + '</div>' + chipsHTML(i, it.qty) + '</div></div>' +
       '<input class="qty" type="number" inputmode="numeric" min="0" step="any" placeholder="0" data-i="' + i + '" data-f="qty" value="' + esc(it.qty) + '" aria-label="ចំនួន ' + esc(it.n) + '">' +
       '<input class="unit" type="text" data-i="' + i + '" data-f="u" value="' + esc(it.u) + '" aria-label="ឯកតា ' + esc(it.n) + '">' +
@@ -252,13 +305,19 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);
   listEl.addEventListener("input", function(e){
     var t = e.target;
     if(!t.dataset || !t.dataset.f) return;
-    state.items[+t.dataset.i][t.dataset.f] = t.value;
+    var it = state.items[+t.dataset.i];
+    it[t.dataset.f] = t.value;
+    if(t.dataset.f === "qty"){
+      var row = t.closest(".row");
+      if(row) row.classList.toggle("sel", hasQty(it));
+    }
     save(); renderOutput();
   });
   listEl.addEventListener("click", function(e){
     var c = e.target.closest("[data-chip]");
     if(c){
-      state.items[+c.dataset.i].qty = c.dataset.chip;
+      var it = state.items[+c.dataset.i];
+      it.qty = String(it.qty) === c.dataset.chip ? "" : c.dataset.chip;
       save(); renderList(); renderOutput();
       return;
     }
@@ -281,7 +340,8 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);
     save(); renderList(); renderOutput();
     toast("បានបន្ថែមថ្នាំ");
   });
-  $("copyBtn").addEventListener("click", function(){
+  function copyText(){
+    if(!orderLines().length){ toast("សូមជ្រើសចំនួនថ្នាំយ៉ាងតិចមួយមុខ"); return; }
     var text = outEl.value;
     function fallback(){
       outEl.removeAttribute("readonly"); outEl.select();
@@ -293,52 +353,66 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);
     if(navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(text).then(function(){ toast("បានចម្លង"); }, fallback);
     } else fallback();
-  });
+  }
+  $("copyBtn").addEventListener("click", copyText);
+  $("dockCopy").addEventListener("click", copyText);
   $("imgBtn").addEventListener("click", makeImage);
 
   async function makeImage(){
     var L = orderLines();
-    var FONT = 'Battambang, "Segoe UI", Arial, sans-serif';
+    var FONT = '"Kantumruy Pro", "Noto Sans Khmer", "Segoe UI", Arial, sans-serif';
     try{
-      await document.fonts.load('700 26px Battambang');
-      await document.fonts.load('17px Battambang');
+      await document.fonts.load('700 28px "Kantumruy Pro"');
+      await document.fonts.load('600 18px "Kantumruy Pro"');
+      await document.fonts.load('16px "Kantumruy Pro"');
     }catch(e){}
-    var W = 720, pad = 36, rowH = 36, headH = 120, footH = 56;
-    var H = headH + Math.max(L.length, 1) * rowH + footH;
+    var W = 720, pad = 36, rowH = 42, band = 108, top = band + 14, footH = 70;
+    var H = top + Math.max(L.length, 1) * rowH + footH;
     var c = document.createElement("canvas");
     c.width = W * 2; c.height = H * 2;
     var x = c.getContext("2d");
     x.scale(2, 2);
     x.fillStyle = "#ffffff"; x.fillRect(0, 0, W, H);
-    x.textBaseline = "middle";
-    x.fillStyle = "#1c1d21";
-    x.font = "700 26px " + FONT;
-    x.fillText(titleText(), pad, 44);
-    x.fillStyle = "#6b6e76"; x.font = "15px " + FONT;
-    x.fillText(todayStr(), pad, 82);
-    x.fillStyle = "#e1dfd8"; x.fillRect(pad, 106, W - pad * 2, 1);
+    var g = x.createLinearGradient(0, 0, W, band);
+    g.addColorStop(0, "#0a4f42"); g.addColorStop(1, "#0e7c66");
+    x.fillStyle = g; x.fillRect(0, 0, W, band);
+    x.textBaseline = "middle"; x.textAlign = "left";
+    x.fillStyle = "#ffffff"; x.font = "700 28px " + FONT;
+    x.fillText(titleText(), pad, 42);
+    x.fillStyle = "#bfe6da"; x.font = "16px " + FONT;
+    x.fillText(todayStr(), pad, 80);
 
-    var maxName = W - pad * 2 - 170;
+    var maxName = W - pad * 2 - 190;
     function fit(text){
       var s = text;
       while(s.length && x.measureText(s + "…").width > maxName) s = s.slice(0, -1);
       return s === text ? s : s + "…";
     }
+    function pill(px, py, w, h, color){
+      x.fillStyle = color;
+      if(x.roundRect){ x.beginPath(); x.roundRect(px, py, w, h, h / 2); x.fill(); }
+      else x.fillRect(px, py, w, h);
+    }
     if(!L.length){
-      x.fillStyle = "#6b6e76"; x.font = "17px " + FONT;
-      x.fillText(NONE, pad, headH + rowH / 2);
+      x.fillStyle = "#5f7a72"; x.font = "17px " + FONT;
+      x.fillText(NONE, pad, top + rowH / 2);
     }
     L.forEach(function(it, k){
-      var y = headH + k * rowH + rowH / 2;
-      if(k % 2 === 1){ x.fillStyle = "#f4f3ef"; x.fillRect(pad - 8, y - rowH / 2, W - (pad - 8) * 2, rowH); }
-      x.fillStyle = "#1c1d21"; x.font = "17px " + FONT; x.textAlign = "left";
+      var y = top + k * rowH + rowH / 2;
+      if(k % 2 === 1){ x.fillStyle = "#f1f7f4"; x.fillRect(pad - 12, y - rowH / 2, W - (pad - 12) * 2, rowH); }
+      x.textAlign = "left"; x.fillStyle = "#0f2a24"; x.font = "600 17px " + FONT;
       x.fillText(fit((k + 1) + ". " + it.n), pad, y);
-      x.fillStyle = "#0f766e"; x.font = "700 17px " + FONT; x.textAlign = "right";
-      x.fillText((it.qty + (it.u ? " " + it.u : "")), W - pad, y);
+      var label = it.qty + (it.u ? " " + it.u : "");
+      x.font = "700 17px " + FONT;
+      var w = x.measureText(label).width + 24;
+      pill(W - pad - w, y - 15, w, 30, "#dff3ec");
+      x.fillStyle = "#0a4f42"; x.textAlign = "center";
+      x.fillText(label, W - pad - w / 2, y);
     });
-    x.textAlign = "left";
-    x.fillStyle = "#6b6e76"; x.font = "15px " + FONT;
-    x.fillText(L.length ? "សរុប " + L.length + " មុខ" : "", pad, H - 28);
+    var fy = top + Math.max(L.length, 1) * rowH + 22;
+    x.fillStyle = "#d9e6e0"; x.fillRect(pad, fy - 12, W - pad * 2, 1);
+    x.textAlign = "left"; x.fillStyle = "#5f7a72"; x.font = "600 16px " + FONT;
+    x.fillText(L.length ? "សរុប " + L.length + " មុខ" : "", pad, fy + 14);
 
     imgEl.src = c.toDataURL("image/png");
     imgEl.hidden = false; hintEl.hidden = false;
