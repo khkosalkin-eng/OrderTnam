@@ -1,6 +1,6 @@
 // Minimal service worker: caches the app shell so it opens offline.
-var CACHE = "medorder-shell-v1";
-var SHELL = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
+var CACHE = "medorder-shell-v2";
+var SHELL = ["./", "./index.html", "./manifest.json", "./icon-192-v2.png", "./icon-512-v2.png"];
 
 self.addEventListener("install", function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(SHELL); }));
