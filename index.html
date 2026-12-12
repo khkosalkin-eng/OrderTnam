@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monthly medicine order</title>
+<meta name="claude:search" content="Monthly medicine order sheet in Khmer for a pharmacy or clinic. Enter how many of each medicine to reorder, then copy the list as text for Messenger or create it as an image. Other names: pharmacy reorder form, medicine order list, ទម្រង់បញ្ជាទិញថ្នាំ.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Palette: neutral paper, one teal accent for quantities and actions.
+   Layout: single column list, one row per medicine, output below. */
+:root{
+  --bg:#f4f3ef; --surface:#ffffff; --ink:#1c1d21; --muted:#6b6e76;
+  --line:#e1dfd8; --accent:#0f766e; --accent-ink:#ffffff; --soft:#e5f1ef;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#131416; --surface:#1d1f23; --ink:#eceef1; --muted:#9a9ea8;
+    --line:#2c2f36; --accent:#4fb8ad; --accent-ink:#0b1f1d; --soft:#1b2f2d;
+    color-scheme: dark;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Battambang",system-ui,"Segoe UI",Arial,sans-serif;font-size:16px;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+header h1{font-size:22px;margin:4px 0 2px;text-wrap:balance}
+header p{margin:0;color:var(--muted);font-size:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:14px}
+.card h2{font-size:16px;margin:0 0 10px}
+label.field{display:block;font-size:14px;color:var(--muted);margin-bottom:4px}
+input,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;font-size:16px}
+input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:8px}
+.toolbar input[type=search]{flex:1 1 200px}
+.count{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.list{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:1fr 76px 72px 32px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:none}
+.name{font-weight:700;font-size:15px;overflow-wrap:anywhere}
+.ref{font-size:13px;color:var(--muted)}
+.row input.qty{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent)}
+.row input.unit{padding-left:8px;padding-right:8px}
+.del{background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:16px;line-height:1}
+.addgrid{display:grid;grid-template-columns:1fr 76px 72px;gap:8px;margin-top:10px}
+.btn{font:inherit;font-size:15px;border-radius:8px;padding:9px 14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.out{font-family:inherit;min-height:200px;resize:vertical;white-space:pre-wrap;font-size:15px}
+.img{display:block;max-width:100%;border:1px solid var(--line);border-radius:8px;margin-top:10px}
+.hint{font-size:13px;color:var(--muted);margin:8px 0 0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media (max-width:420px){
+  .row{grid-template-columns:1fr 64px 60px 28px;gap:6px}
+  .addgrid{grid-template-columns:1fr 64px 60px}
+}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>បញ្ជាទិញថ្នាំប្រចាំខែ</h1>
+    <p>Monthly medicine order · បញ្ចូលចំនួនដែលចង់បញ្ជាទិញ</p>
+  </header>
+
+  <section class="card">
+    <label class="field" for="customer">ឈ្មោះអ្នកបញ្ជាទិញ / ហាង (មិនចាំបាច់)</label>
+    <input id="customer" type="text" autocomplete="off">
+  </section>
+
+  <section class="card">
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="ស្វែងរកឈ្មោះថ្នាំ..." aria-label="ស្វែងរកឈ្មោះថ្នាំ">
+      <span class="count" id="count"></span>
+    </div>
+    <div class="list" id="list"></div>
+    <div class="btns">
+      <button class="btn ghost" id="clearQty" type="button">សម្អាតចំនួនទាំងអស់</button>
+    </div>
+
+    <h2 style="margin-top:16px">បន្ថែមថ្នាំថ្មី</h2>
+    <div class="addgrid">
+      <input id="newName" type="text" placeholder="ឈ្មោះថ្នាំ" aria-label="ឈ្មោះថ្នាំថ្មី">
+      <input id="newQty" type="number" inputmode="numeric" min="0" step="any" placeholder="ចំនួន" aria-label="ចំនួន">
+      <input id="newUnit" type="text" placeholder="ឯកតា" aria-label="ឯកតា">
+    </div>
+    <div class="btns">
+      <button class="btn" id="addBtn" type="button">បន្ថែម</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>អត្ថបទសម្រាប់ Messenger</h2>
+    <textarea id="out" class="out" readonly aria-label="អត្ថបទបញ្ជាទិញ"></textarea>
+    <div class="btns">
+      <button class="btn" id="copyBtn" type="button">ចម្លងអត្ថបទ</button>
+      <button class="btn ghost" id="imgBtn" type="button">បង្កើតជារូបភាព</button>
+    </div>
+    <img id="preview" class="img" alt="រូបភាពបញ្ជាទិញ" hidden>
+    <p class="hint" id="imgHint" hidden>ចុចសង្កត់លើរូបភាព ដើម្បីរក្សាទុក ឬផ្ញើទៅ Messenger</p>
+  </section>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  var KEY = "medorder-v1";
+  var TITLE = "បញ្ជាទិញថ្នាំប្រចាំខែ";
+  var NONE = "(មិនទាន់មានថ្នាំត្រូវបញ្ជាទិញ)";
+  // [name, quantity on invoice WH-011189, unit]
+  var SEED = [
+    ["EVA DROSMIN",5,"b"],["Nanmoxil Pink 250mg",10,"Fl"],["Amoxitab 250mg Fl",10,"Fl"],
+    ["Sinext Tab",20,"b"],["Amlocor 5mg",5,"Dom"],["Konimag",1,"Ctn"],
+    ["Calcium Corbiere Extra",10,"b"],["Calcibone",10,"b"],["Alaxan Fr",10,"b"],
+    ["Rhumadol Tabs",5,"b"],["Cool Kid",1,"BB"],["Co Plaster",1,"B"],
+    ["Posen Cream",4,"Dom"],["Ketzol NHU Cream",2,"Dom"],["Decolgen Forte Tabs",10,"b"],
+    ["Nansil Orange",10,"b"],["Safon",10,"b"],["Alpha MS B/10blis",5,"b"],
+    ["Promag Oral SP",40,"b"],["Panactol Enfant",20,"b"],["Panadol Extra",15,"b"],
+    ["Meuri b/28cp Ex 04.2027",1,"B/10blis"],["Amox Master 500mg",20,"b"],["Ramol 325 Pink",20,"Fl"],
+    ["Becomplex B CMP",1,"bag"],["Tanil 500mg",10,"b"],["V Rohto New",10,"Fl"],
+    ["V Rohto Cool",10,"Fl"],["Dexacol Eyedrop",1,"Dom"],["Alexcil Tabs Old",2,"B"],
+    ["Oxynee CMP",5,"Dom"],["Hi Dine B/12*20ml",5,"Btch"],["Vitamin B Complex Inj",20,"b"],
+    ["Dexa Inj Ocean",20,"b"],["Anset (Ondansetron) Inj",2,"b"],["Aceta B 500cp",10,"Fl"],
+    ["Stamlo 5mg",1,"Dom"],["Syringe 5cc CK",5,"B"],["Syringe 3cc CK",2,"B"],
+    ["Syringe 20cc VN",2,"B"],["Zeagra b/4Tabs",1,"B/20blis"],["Getformin 2mg/500mg",10,"b"]
+  ];
+
+  // Medicines from the invoices. Each is added only if its name is not already in the list.
+  var ADDED = [
+["Gaviscon Menthe Sans Sucre 24 sachets 10ml",null,"B"],
+["Almex Cp",5,"b"],["Trust RAYSEN",5,"B"],["NutriSari Orange Bag/40Sc",20,"Fl"],["Well Cold K sp",20,"Fl"],
+["Sinext Forte SP",20,"b"],["Panol Sp 250mg/60ml",1,"Dom"],["Nanvita c 25mg",10,"b"],["Diclo Inj China",1,"Dom"],
+["Para Lido I.M Cn",5,"b"],["Colodium tabs",5,"b"],["Diaryl 200mg tabs",10,"b"],["Phosphalugel",1,"B"],
+["Syringe 50cc VN",1,"Ctn"],["Rafalgan IV Fl",1,"B"],["Typoid Cassetes","",""],["Bosca b/2x10tabs",1,"Dom"],
+["Acticarbine tab",6,"b"],["B6 CMP Tabs",5,"b"],["Kinal Cap",2,"b"],["Kinal Ibu",2,"b"],
+["Wood Sp Antitusive 100ml",10,"Fl"],["Wood Sp Expectorant 100ml",10,"Fl"],["Procold Flu B/20x6Tabs",4,"B"],
+["EVA Marvelon",40,"b"],["OK Cp",1,"B"],["Eucafast Red",5,"b"],["Hexamulti",5,"b"],["Mictableu",5,"b"],
+["Panactol Extra VN",5,"b"],["Srey",1,"B"],["Number One Banana",1,"Dom"],["Band Red (បង់ស្ងួតក្រហម)",2,"b"],
+["Skineal S 5g",2,"Dom"],["Neo K Tabs",10,"b"],["Tusalene B/10x25Tabs",5,"b"],["Glylax Enema",2,"B"],
+["Poro Suppo 250mg",3,"blis"],["Minagine",10,"b"],["Eurogincare Tabs",5,"b"],["Stamlo 10mg",5,"b"],
+["Dexa B White Fl",6,"Fl"],["Khmer Herbal Balm កិន្នរ",1,"Dom"],["Bosmoti sc",5,"b"],["Hi Dine 125ml",2,"Fl"],
+["Rhinoril Sc 300mg",10,"b"],["CTZ",10,"b"],["Bromhexil 8mg",10,"b"],["Test Urine Drop",1,"Dom100"],
+["Number One Strawberry",1,"Dom"],["Vita C Gummies",5,"b"],["Emkit Ds 72h",20,"b"],["Ora D Orange B/50sc",4,"B"],
+["D1/2 China 500ml",2,"Ctn"],["Tanganil Inj",10,"b"],["Vitaron (Ondansetron 8mg)",10,"b"],["Amlocor 10mg",2,"Dom"],
+["Compress Sterile 20*20 New",1,"Dom100"],["Malaysian Glove (L)",5,"b"],["On Call plus 50pcs",2,"b"],["Nautamine",5,"b"]
+  ];
+  var state = load();
+  ADDED.forEach(function(r){
+    var key = r[0].toLowerCase();
+    if(!state.items.some(function(it){ return it.n.toLowerCase() === key; })) state.items.push({ n: r[0], q: r[1], u: r[2], qty: "" });
+  });
+  var $ = function(id){ return document.getElementById(id); };
+  var listEl = $("list"), outEl = $("out"), imgEl = $("preview"), hintEl = $("imgHint");
+
+  function load(){
+    try{
+      var s = JSON.parse(localStorage.getItem(KEY));
+      if(s && Array.isArray(s.items)) return s;
+    }catch(e){}
+    return {
+      customer: "",
+      items: SEED.map(function(r){ return { n: r[0], q: r[1], u: r[2], qty: "" }; })
+    };
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+  }
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function orderLines(){
+    var out = [];
+    state.items.forEach(function(it, i){
+      if(String(it.qty == null ? "" : it.qty).trim() !== "") out.push({ n: it.n, qty: String(it.qty).trim(), u: (it.u || "").trim() });
+    });
+    return out;
+  }
+  function todayStr(){
+    return new Date().toLocaleDateString("en-GB");
+  }
+  function buildText(){
+    var L = orderLines();
+    var out = [TITLE];
+    if(state.customer.trim()) out.push(state.customer.trim());
+    out.push(todayStr(), "");
+    if(!L.length) out.push(NONE);
+    L.forEach(function(it, k){
+      out.push((k + 1) + ". " + it.n + " - " + it.qty + (it.u ? " " + it.u : ""));
+    });
+    if(L.length){ out.push("", "សរុប " + L.length + " មុខ"); }
+    return out.join("\n");
+  }
+  function renderCount(){
+    $("count").textContent = "បានជ្រើស " + orderLines().length + " មុខ";
+  }
+  function renderOutput(){
+    outEl.value = buildText();
+    renderCount();
+    imgEl.hidden = true; hintEl.hidden = true;
+  }
+  function rowHTML(it, i){
+    var ref = it.q != null ? "ក្នុងវិក្កយបត្រ: " + it.q + " " + it.u : "ថ្នាំថ្មី";
+    return '<div class="row">' +
+      '<div><div class="name">' + esc(it.n) + '</div><div class="ref">' + esc(ref) + '</div></div>' +
+      '<input class="qty" type="number" inputmode="numeric" min="0" step="any" placeholder="0" data-i="' + i + '" data-f="qty" value="' + esc(it.qty) + '" aria-label="ចំនួន ' + esc(it.n) + '">' +
+      '<input class="unit" type="text" data-i="' + i + '" data-f="u" value="' + esc(it.u) + '" aria-label="ឯកតា ' + esc(it.n) + '">' +
+      (it.q == null ? '<button class="del" type="button" data-del="' + i + '" aria-label="លុប ' + esc(it.n) + '">×</button>' : '<span></span>') +
+      '</div>';
+  }
+  function renderList(){
+    var q = $("search").value.trim().toLowerCase();
+    var html = "";
+    state.items.forEach(function(it, i){
+      if(!q || it.n.toLowerCase().indexOf(q) !== -1) html += rowHTML(it, i);
+    });
+    listEl.innerHTML = html || '<p class="hint">រកមិនឃើញ</p>';
+  }
+  function toast(msg){
+    var t = $("toast");
+    t.textContent = msg; t.classList.add("on");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ t.classList.remove("on"); }, 1800);
+  }
+
+  listEl.addEventListener("input", function(e){
+    var t = e.target;
+    if(!t.dataset || !t.dataset.f) return;
+    state.items[+t.dataset.i][t.dataset.f] = t.value;
+    save(); renderOutput();
+  });
+  listEl.addEventListener("click", function(e){
+    var b = e.target.closest("[data-del]");
+    if(!b) return;
+    state.items.splice(+b.dataset.del, 1);
+    save(); renderList(); renderOutput();
+  });
+  $("search").addEventListener("input", renderList);
+  $("customer").addEventListener("input", function(e){
+    state.customer = e.target.value; save(); renderOutput();
+  });
+  $("clearQty").addEventListener("click", function(){
+    state.items.forEach(function(it){ it.qty = ""; });
+    save(); renderList(); renderOutput();
+    toast("សម្អាតចំនួនរួចរាល់");
+  });
+  $("addBtn").addEventListener("click", function(){
+    var n = $("newName").value.trim();
+    if(!n){ toast("សូមបញ្ចូលឈ្មោះថ្នាំ"); return; }
+    state.items.push({ n: n, q: null, u: $("newUnit").value.trim(), qty: $("newQty").value.trim() });
+    $("newName").value = ""; $("newQty").value = ""; $("newUnit").value = "";
+    save(); renderList(); renderOutput();
+    toast("បានបន្ថែមថ្នាំ");
+  });
+  $("copyBtn").addEventListener("click", function(){
+    var text = outEl.value;
+    function fallback(){
+      outEl.removeAttribute("readonly"); outEl.select();
+      var ok = false;
+      try{ ok = document.execCommand("copy"); }catch(e){}
+      outEl.setAttribute("readonly", "");
+      toast(ok ? "បានចម្លង" : "សូមជ្រើសអត្ថបទ ហើយចម្លងដោយដៃ");
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast("បានចម្លង"); }, fallback);
+    } else fallback();
+  });
+  $("imgBtn").addEventListener("click", makeImage);
+
+  async function makeImage(){
+    var L = orderLines();
+    var FONT = 'Battambang, "Segoe UI", Arial, sans-serif';
+    try{
+      await document.fonts.load('700 26px Battambang');
+      await document.fonts.load('17px Battambang');
+    }catch(e){}
+    var W = 720, pad = 36, rowH = 36, headH = 140, footH = 56;
+    var H = headH + Math.max(L.length, 1) * rowH + footH;
+    var c = document.createElement("canvas");
+    c.width = W * 2; c.height = H * 2;
+    var x = c.getContext("2d");
+    x.scale(2, 2);
+    x.fillStyle = "#ffffff"; x.fillRect(0, 0, W, H);
+    x.textBaseline = "middle";
+    x.fillStyle = "#1c1d21";
+    x.font = "700 26px " + FONT;
+    x.fillText(TITLE, pad, 44);
+    if(state.customer.trim()){
+      x.font = "18px " + FONT;
+      x.fillText(state.customer.trim(), pad, 78);
+    }
+    x.fillStyle = "#6b6e76"; x.font = "15px " + FONT;
+    x.fillText(todayStr(), pad, 108);
+    x.fillStyle = "#e1dfd8"; x.fillRect(pad, 128, W - pad * 2, 1);
+
+    var maxName = W - pad * 2 - 170;
+    function fit(text){
+      var s = text;
+      while(s.length && x.measureText(s + "…").width > maxName) s = s.slice(0, -1);
+      return s === text ? s : s + "…";
+    }
+    if(!L.length){
+      x.fillStyle = "#6b6e76"; x.font = "17px " + FONT;
+      x.fillText(NONE, pad, headH + rowH / 2);
+    }
+    L.forEach(function(it, k){
+      var y = headH + k * rowH + rowH / 2;
+      if(k % 2 === 1){ x.fillStyle = "#f4f3ef"; x.fillRect(pad - 8, y - rowH / 2, W - (pad - 8) * 2, rowH); }
+      x.fillStyle = "#1c1d21"; x.font = "17px " + FONT; x.textAlign = "left";
+      x.fillText(fit((k + 1) + ". " + it.n), pad, y);
+      x.fillStyle = "#0f766e"; x.font = "700 17px " + FONT; x.textAlign = "right";
+      x.fillText((it.qty + (it.u ? " " + it.u : "")), W - pad, y);
+    });
+    x.textAlign = "left";
+    x.fillStyle = "#6b6e76"; x.font = "15px " + FONT;
+    x.fillText(L.length ? "សរុប " + L.length + " មុខ" : "", pad, H - 28);
+
+    imgEl.src = c.toDataURL("image/png");
+    imgEl.hidden = false; hintEl.hidden = false;
+  }
+
+  $("customer").value = state.customer || "";
+  renderList();
+  renderOutput();
+})();
+</script>
+</body>
+</html>
