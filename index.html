@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Monthly medicine order</title>
 <meta name="claude:search" content="Monthly medicine order sheet in Khmer for a pharmacy or clinic. Enter how many of each medicine to reorder, then copy the list as text for Messenger or create it as an image. Other names: pharmacy reorder form, medicine order list, ទម្រង់បញ្ជាទិញថ្នាំ.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&display=swap" rel="stylesheet">
@@ -106,6 +111,11 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);
   </section>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+  if("serviceWorker" in navigator){
+    window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); });
+  }
+</script>
 
 <script>
 (function(){
